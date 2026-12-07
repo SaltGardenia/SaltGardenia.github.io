@@ -276,11 +276,12 @@ img {
   background: var(--selected);
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+  /* 与 HFUT 课程导航一致：位移与尺寸同步同缓动，滑块整体一次性飞到目标格 */
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.25s ease;
-  will-change: transform;
+  will-change: transform, width;
 }
 
 .top-nav a {
@@ -294,12 +295,19 @@ img {
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+  /* 标签宽度加过渡，当前项变粗时只让宽度平滑变化，不带动滑块跳动 */
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease,
+              width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .top-nav a:hover {
   color: var(--ink);
   background: var(--pressed);
+}
+
+/* 滑块所在项的悬停高亮让位给滑块本身 */
+.top-nav a.has-pill:hover {
+  background: transparent;
 }
 
 .top-nav a:active {
