@@ -5,7 +5,6 @@ export default {
   'nav.projects': 'Projects',
   'sidebar.tagline': 'Endless Progress',
   'sidebar.navAria': 'Sections',
-  'about.achievements': 'GitHub Achievements',
   'achievement.pull-shark': 'Pull Shark',
   'achievement.pair-extraordinaire': 'Pair Extraordinaire',
   'achievement.quickdraw': 'Quickdraw',

@@ -5,7 +5,6 @@ export default {
   'nav.projects': '项目',
   'sidebar.tagline': '无限进步',
   'sidebar.navAria': '页面导航',
-  'about.achievements': 'GitHub 成就',
   'achievement.pull-shark': 'Pull Shark',
   'achievement.pair-extraordinaire': 'Pair Extraordinaire',
   'achievement.quickdraw': 'Quickdraw',

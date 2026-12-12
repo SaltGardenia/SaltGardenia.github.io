@@ -206,16 +206,11 @@ img {
   max-width: 300px;
 }
 
-/* GitHub 成就徽章：紧跟标语下方，2×2 排布，徽章角标对齐 GitHub 侧栏样式 */
+/* GitHub 成就徽章：紧跟标语下方，一排四个，徽章角标对齐 GitHub 侧栏样式 */
 .about-achievements {
+  display: flex;
+  gap: 12px;
   margin-top: 22px;
-}
-
-.achievement-list {
-  display: grid;
-  grid-template-columns: repeat(2, 44px);
-  gap: 10px;
-  margin-top: 10px;
   list-style: none;
 }
 

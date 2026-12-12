@@ -23,18 +23,15 @@ export default function Achievements() {
   const { t } = useI18n()
 
   return (
-    <div className="about-achievements">
-      <span className="info-label">{t('about.achievements')}</span>
-      <ul className="achievement-list">
-        {achievements.map((a) => (
-          <li key={a.key} className="achievement-item" title={t(a.key)}>
-            <span className="achievement-badge">
-              <img src={a.icon} alt={t(a.key)} loading="lazy" />
-              {a.tier && <span className="achievement-tier">{a.tier}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="about-achievements">
+      {achievements.map((a) => (
+        <li key={a.key} className="achievement-item" title={t(a.key)}>
+          <span className="achievement-badge">
+            <img src={a.icon} alt={t(a.key)} loading="lazy" />
+            {a.tier && <span className="achievement-tier">{a.tier}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
