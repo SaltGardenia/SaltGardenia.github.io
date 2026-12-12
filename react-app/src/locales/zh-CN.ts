@@ -3,7 +3,7 @@ export default {
   'nav.skills': '技术栈',
   'nav.publications': '发表',
   'nav.projects': '项目',
-  'sidebar.tagline': '永远相信美好的事情即将发生',
+  'sidebar.tagline': '无限进步',
   'sidebar.navAria': '页面导航',
   'about.title': '关于',
   'about.name': '李亚泽',

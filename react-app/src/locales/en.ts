@@ -3,7 +3,7 @@ export default {
   'nav.skills': 'Tech Stack',
   'nav.publications': 'Publications',
   'nav.projects': 'Projects',
-  'sidebar.tagline': 'Always believe that something wonderful is about to happen',
+  'sidebar.tagline': 'Endless Progress',
   'sidebar.navAria': 'Sections',
   'about.title': 'About',
   'about.name': 'Yaze Li',
