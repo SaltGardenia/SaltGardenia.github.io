@@ -1,7 +1,6 @@
 import { useI18n } from '@/i18n'
 import ProjectCard from '@/components/ProjectCard'
 import ProjectRow from '@/components/ProjectRow'
-import ContribCard from '@/components/ContribCard'
 import ToyCard from '@/components/ToyCard'
 
 type ProjectEntry = {
@@ -76,7 +75,6 @@ export default function ProjectsSection() {
           </div>
         )}
 
-        <ContribCard />
         <ToyCard />
       </div>
     </section>
