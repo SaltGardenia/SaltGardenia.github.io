@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
 import SocialLinks from '@/components/SocialLinks'
+import Achievements from '@/components/Achievements'
 import skillsLight from '@/assets/skills-light.svg'
 import skillsDark from '@/assets/skills-dark.svg'
 
@@ -64,6 +65,7 @@ export default function AboutSection() {
           <h1 className="about-name">{t('about.name')}</h1>
           <p className="about-role">{t('about.role')}</p>
           <p className="about-tagline">{t('sidebar.tagline')}</p>
+          <Achievements />
           <div className="about-social">
             <SocialLinks />
           </div>

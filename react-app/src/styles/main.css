@@ -206,6 +206,48 @@ img {
   max-width: 300px;
 }
 
+/* GitHub 成就徽章：紧跟标语下方，2×2 排布，徽章角标对齐 GitHub 侧栏样式 */
+.about-achievements {
+  margin-top: 22px;
+}
+
+.achievement-list {
+  display: grid;
+  grid-template-columns: repeat(2, 44px);
+  gap: 10px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.achievement-badge {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+.achievement-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
+}
+
+.achievement-tier {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  box-shadow: 0 0 0 1px var(--hairline);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 /* ---------- 顶部导航：三组悬浮胶囊（品牌 / 锚点 / 操作），内容从间隙中滚过 ---------- */
 .top-nav {
   position: fixed;
