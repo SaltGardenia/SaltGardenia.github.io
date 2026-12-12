@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
 import LangToggle from '@/components/LangToggle'
 
@@ -7,6 +7,18 @@ const navItems = [
   { id: 'publications', label: 'nav.publications' },
   { id: 'projects', label: 'nav.projects' },
 ]
+
+type Box = { left: number; top: number; width: number; height: number }
+
+function sameBox(a: Box | null, b: Box): boolean {
+  return (
+    !!a &&
+    Math.abs(a.left - b.left) < 0.5 &&
+    Math.abs(a.top - b.top) < 0.5 &&
+    Math.abs(a.width - b.width) < 0.5 &&
+    Math.abs(a.height - b.height) < 0.5
+  )
+}
 
 export default function TopNav() {
   const { t, locale } = useI18n()
@@ -18,6 +30,17 @@ export default function TopNav() {
   // 首帧直接落位，不播放从原点飞出的入场动画
   const placedRef = useRef(false)
   const target = hovered ?? activeSection
+  // 上一帧已写入的滑块矩形：几何未变时不再重复写样式，避免打断进行中的滑动
+  const lastBox = useRef<Box | null>(null)
+
+  // 位移取 offsetLeft（不受 transform 影响），宽度取 getBoundingClientRect：
+  // 链接自身的宽度过渡会让 offsetWidth 停在起始值，量出来会把滑块压窄
+  function measure(id: string): { left: number; top: number; width: number; height: number } | null {
+    const nav = navRef.current
+    const el = nav?.querySelector<HTMLElement>(`a[href="#${id}"]`)
+    if (!nav || !el) return null
+    return { left: el.offsetLeft, top: el.offsetTop, width: el.getBoundingClientRect().width, height: el.offsetHeight }
+  }
 
   function scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -40,49 +63,67 @@ export default function TopNav() {
   }
 
   function updateIndicator() {
-    const nav = navRef.current
     const indicator = indicatorRef.current
-    if (!nav || !indicator) return
-    const link = target
-      ? nav.querySelector<HTMLElement>(`a[href="#${target}"]`)
-      : null
-    if (!link) {
-      indicator.style.opacity = '0'
-      placedRef.current = false
+    if (!indicator) return
+    const box = target ? measure(target) : null
+    if (!box) {
+      // 该时刻目标缺失（滚动位置尚未算定、字体未就绪等）只放弃本次落位：
+      // 已有滑块保持原位，待后续滚动/尺寸变化再校正；直接从没有滑块的状态进来才先藏起来
+      if (!placedRef.current) indicator.style.opacity = '0'
       return
     }
-    // offsetLeft/offsetTop 相对胶囊内边距盒，与指示器的 absolute 定位原点一致
     if (!placedRef.current) {
       // 首次出现：关掉过渡瞬间落位，避免从容器左上角飞过来
       indicator.style.transition = 'none'
-      indicator.style.width = link.offsetWidth + 'px'
-      indicator.style.height = link.offsetHeight + 'px'
-      indicator.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`
+      indicator.style.width = box.width + 'px'
+      indicator.style.height = box.height + 'px'
+      indicator.style.transform = `translate(${box.left}px, ${box.top}px)`
       // 强制回流后再恢复过渡，保证下一帧的位移是动画而不是跳变
       void indicator.offsetWidth
       indicator.style.transition = ''
       placedRef.current = true
-    } else {
-      indicator.style.width = link.offsetWidth + 'px'
-      indicator.style.height = link.offsetHeight + 'px'
-      indicator.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`
+    } else if (!sameBox(lastBox.current, box)) {
+      // 同一个 transition 声明里的位移与尺寸一起过渡，因此只会写这一个目标矩形
+      indicator.style.width = box.width + 'px'
+      indicator.style.height = box.height + 'px'
+      indicator.style.transform = `translate(${box.left}px, ${box.top}px)`
     }
+    // 重复写入与当前一致的值也会重启过渡，几何没变就什么都不做
+    lastBox.current = box
     indicator.style.opacity = '1'
   }
+
+  // 仅用于布局变化时重算滑块位置：由 ResizeObserver 与尺寸字体加载事件驱动
+  const layoutRef = useRef(updateIndicator)
+  layoutRef.current = updateIndicator
 
   useEffect(() => {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', updateIndicator)
     onScroll()
-    const raf = requestAnimationFrame(updateIndicator)
+    // 刷新时字体可能晚于首帧就绪：链接宽度在没有 React 渲染的情况下变化，
+    // 不再计算一次的话滑块会停在旧位置。ResizeObserver 盯导航条与各链接的尺寸抖动，
+    // 再兜一手字体加载完成事件。
+    const nav = navRef.current
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => layoutRef.current())
+    if (nav) {
+      observer?.observe(nav)
+      nav.querySelectorAll('a').forEach((el) => observer?.observe(el))
+    }
+    const onFonts = () => layoutRef.current()
+    document.fonts?.ready.then(onFonts).catch(() => {})
+    document.fonts?.addEventListener?.('loadingdone', onFonts)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', updateIndicator)
-      cancelAnimationFrame(raf)
+      observer?.disconnect()
+      document.fonts?.removeEventListener?.('loadingdone', onFonts)
     }
   }, [])
 
-  useEffect(() => {
+  // 布局阶段同步落位：刷新后首帧就是正确位置，不会先闪现一个不可见的空白导航
+  useLayoutEffect(() => {
     updateIndicator()
   }, [activeSection, hovered, locale])
 

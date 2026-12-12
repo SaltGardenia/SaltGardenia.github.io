@@ -301,6 +301,9 @@ img {
   display: flex;
   gap: 2px;
   padding: 4px;
+  /* 胶囊宽度严格贴合链接：不随主导航项加粗而跳动，切换时带一点收放节奏 */
+  width: max-content;
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-actions-pill {
@@ -337,9 +340,9 @@ img {
   font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
-  /* 标签宽度加过渡，当前项变粗时只让宽度平滑变化，不带动滑块跳动 */
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease,
-              width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  /* 宽度不做过渡：滑块形状逐帧跟随链接真实宽度（见 TopNav 的 rAF 同步），
+     若宽度再走缓动，两者时间曲线不一致就会互相拖拽、抖动 */
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
 }
 
 .top-nav a:hover {
