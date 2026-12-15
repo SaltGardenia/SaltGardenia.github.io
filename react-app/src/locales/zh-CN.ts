@@ -7,6 +7,7 @@ export default {
   'sidebar.navAria': '页面导航',
   'achievement.pull-shark': 'Pull Shark',
   'achievement.pair-extraordinaire': 'Pair Extraordinaire',
+  'achievement.starstruck': 'Starstruck',
   'achievement.quickdraw': 'Quickdraw',
   'achievement.yolo': 'YOLO',
   'about.title': '关于',
