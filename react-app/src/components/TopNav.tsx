@@ -110,14 +110,17 @@ export default function TopNav() {
     indicator.style.transition = ''
   }
 
-  // 摆设阶段（<body> 尚未布局）量出来的几何不可信：宽度会因样式表未生效而偏宽，
-  // 而且首帧落位不留任何痕迹，之后没有任何"可观测差异"触发重算，滑块就会停在错误位置。
-  // 因此落到布局阶段再同步落位，此时样式表已生效、宽度准确，首帧就是最终位置。
+  // 刷新后 <body> 在样式表生效前就已布局，此时量出来的链接宽度偏宽。首帧落位一旦写错，
+  // 之后没有任何"可观测差异"再触发重算（元素上的矩形看着没变），滑块就会永久停在
+  // 过渡起始的透明状态。因此不管首帧是否已经落位，布局就绪后再无条件校准一次：
+  // 关掉过渡瞬时对齐到真实矩形，不会播放动画，只会纠正错误的中间态。
   useLayoutEffect(() => {
     const indicator = indicatorRef.current
+    if (!indicator || !document.body.getBoundingClientRect().width) return
     const box = target ? measure(target) : null
-    if (!indicator || !box || placedRef.current) return
-    if (!document.body.getBoundingClientRect().width) return
+    if (!box) return
+    // 信任已落位的矩形时，链接自身正处于宽度过渡（加粗/换语言的收放）也不去打扰
+    if (placedRef.current && sameBox(lastBox.current, box)) return
     placeInstantly(indicator, box)
     lastBox.current = box
     placedRef.current = true
