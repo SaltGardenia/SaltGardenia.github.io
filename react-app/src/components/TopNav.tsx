@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useNavigationType } from 'react-router-dom'
 import { useI18n } from '@/i18n'
 import LangToggle from '@/components/LangToggle'
 
@@ -20,9 +21,15 @@ function sameBox(a: Box | null, b: Box): boolean {
   )
 }
 
+// 自检窗口：首帧之后滑块仍不可见，且 DOM 里确实找不到目标链接，才判定落位失败
+const SETTLE_TIMEOUT = 1200
+
 export default function TopNav() {
   const { t, locale } = useI18n()
-  const [activeSection, setActiveSection] = useState('')
+  // 刷新/前进后退进入（POP）时首帧内容尚未成型，量出来的滚动章节不可靠，
+  // 先乐观地指向第一项，滚动事件一来就会被真实章节覆盖
+  const navigationType = useNavigationType()
+  const [activeSection, setActiveSection] = useState(navigationType === 'POP' ? 'about' : '')
   // 悬停的锚点：滑块先飞过去，移出导航后回落到当前章节（与 HFUT 课程导航同一套逻辑）
   const [hovered, setHovered] = useState<string | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
@@ -96,11 +103,15 @@ export default function TopNav() {
   // 仅用于布局变化时重算滑块位置：由 ResizeObserver 与尺寸字体加载事件驱动
   const layoutRef = useRef(updateIndicator)
   layoutRef.current = updateIndicator
+  // 兜底自检在重新渲染后重新取最新目标，避免闭包里留着旧 target
+  const recoverRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', updateIndicator)
     onScroll()
+    // 兜底自检：短暂等一会儿，若滑块仍没出现（目标缺失或几何算不出），强制定位一次
+    const timer = window.setTimeout(() => recoverRef.current(), SETTLE_TIMEOUT)
     // 刷新时字体可能晚于首帧就绪：链接宽度在没有 React 渲染的情况下变化，
     // 不再计算一次的话滑块会停在旧位置。ResizeObserver 盯导航条与各链接的尺寸抖动，
     // 再兜一手字体加载完成事件。
@@ -119,6 +130,7 @@ export default function TopNav() {
       window.removeEventListener('resize', updateIndicator)
       observer?.disconnect()
       document.fonts?.removeEventListener?.('loadingdone', onFonts)
+      window.clearTimeout(timer)
     }
   }, [])
 
@@ -126,6 +138,21 @@ export default function TopNav() {
   useLayoutEffect(() => {
     updateIndicator()
   }, [activeSection, hovered, locale])
+
+  // 兜底：正常情况下 updateIndicator 已经生效，这里只在"始终没有落位"时补一次，
+  // 避免每次刷新都无谓地重启一次滑块过渡
+  recoverRef.current = () => {
+    if (placedRef.current) {
+      if (indicatorRef.current?.style.opacity === '1') return
+    }
+    if (target && !measure(target)) {
+      setActiveSection(navItems[0].id)
+      return
+    }
+    placedRef.current = false
+    lastBox.current = null
+    updateIndicator()
+  }
 
   return (
     <header className="top-nav" aria-label={t('sidebar.navAria')}>
