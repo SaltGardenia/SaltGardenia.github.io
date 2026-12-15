@@ -75,19 +75,18 @@ export default function TopNav() {
     const box = target ? measure(target) : null
     if (!box) {
       // 该时刻目标缺失（滚动位置尚未算定、字体未就绪等）只放弃本次落位：
-      // 已有滑块保持原位，待后续滚动/尺寸变化再校正；直接从没有滑块的状态进来才先藏起来
-      if (!placedRef.current) indicator.style.opacity = '0'
+      // 已有滑块保持原位，待后续滚动/尺寸变化再校正；从没有滑块的状态进来则干脆不显示，
+      // 等 React 之后拿到有效目标再一次性落位（不要留下 opacity:0 挡着）
+      if (!placedRef.current && indicator.style.opacity !== '') {
+        indicator.style.opacity = ''
+      }
+      // 目标缺失时不碰几何，并丢弃缓存的旧矩形：等有效目标到来必须整块重写，
+      // 否则残留在元素上的旧内联 width 会先以新 transform 再过渡一遍
+      lastBox.current = null
       return
     }
     if (!placedRef.current) {
-      // 首次出现：关掉过渡瞬间落位，避免从容器左上角飞过来
-      indicator.style.transition = 'none'
-      indicator.style.width = box.width + 'px'
-      indicator.style.height = box.height + 'px'
-      indicator.style.transform = `translate(${box.left}px, ${box.top}px)`
-      // 强制回流后再恢复过渡，保证下一帧的位移是动画而不是跳变
-      void indicator.offsetWidth
-      indicator.style.transition = ''
+      placeInstantly(indicator, box)
       placedRef.current = true
     } else if (!sameBox(lastBox.current, box)) {
       // 同一个 transition 声明里的位移与尺寸一起过渡，因此只会写这一个目标矩形
@@ -99,6 +98,31 @@ export default function TopNav() {
     lastBox.current = box
     indicator.style.opacity = '1'
   }
+
+  // 首帧落位：关掉过渡瞬间到位，避免从容器左上角飞过来
+  function placeInstantly(indicator: HTMLSpanElement, box: Box) {
+    indicator.style.transition = 'none'
+    indicator.style.width = box.width + 'px'
+    indicator.style.height = box.height + 'px'
+    indicator.style.transform = `translate(${box.left}px, ${box.top}px)`
+    // 强制回流后再恢复过渡，保证下一帧的位移是动画而不是跳变
+    void indicator.offsetWidth
+    indicator.style.transition = ''
+  }
+
+  // 摆设阶段（<body> 尚未布局）量出来的几何不可信：宽度会因样式表未生效而偏宽，
+  // 而且首帧落位不留任何痕迹，之后没有任何"可观测差异"触发重算，滑块就会停在错误位置。
+  // 因此落到布局阶段再同步落位，此时样式表已生效、宽度准确，首帧就是最终位置。
+  useLayoutEffect(() => {
+    const indicator = indicatorRef.current
+    const box = target ? measure(target) : null
+    if (!indicator || !box || placedRef.current) return
+    if (!document.body.getBoundingClientRect().width) return
+    placeInstantly(indicator, box)
+    lastBox.current = box
+    placedRef.current = true
+    indicator.style.opacity = '1'
+  })
 
   // 仅用于布局变化时重算滑块位置：由 ResizeObserver 与尺寸字体加载事件驱动
   const layoutRef = useRef(updateIndicator)
