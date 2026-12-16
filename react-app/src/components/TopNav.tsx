@@ -30,13 +30,14 @@ export default function TopNav() {
   // 先乐观地指向第一项，滚动事件一来就会被真实章节覆盖
   const navigationType = useNavigationType()
   const [activeSection, setActiveSection] = useState(navigationType === 'POP' ? 'about' : '')
-  // 悬停的锚点：滑块先飞过去，移出导航后回落到当前章节（与 HFUT 课程导航同一套逻辑）
+  // 悬停的锚点：滑块先飞过去，移出导航后回落到当前章节。
+  // 走 state 而非 ref：滑块位置随渲染提交一起写进 DOM，鼠标划过时才是"直接飞向新目标"，
+  // 不会先按旧目标重启一次过渡再掉头
   const [hovered, setHovered] = useState<string | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
   const indicatorRef = useRef<HTMLSpanElement | null>(null)
   // 首帧直接落位，不播放从原点飞出的入场动画
   const placedRef = useRef(false)
-  const target = hovered ?? activeSection
   // 上一帧已写入的滑块矩形：几何未变时不再重复写样式，避免打断进行中的滑动
   const lastBox = useRef<Box | null>(null)
 
@@ -72,6 +73,7 @@ export default function TopNav() {
   function updateIndicator() {
     const indicator = indicatorRef.current
     if (!indicator) return
+    const target = hovered ?? activeSection
     const box = target ? measure(target) : null
     if (!box) {
       // 该时刻目标缺失（滚动位置尚未算定、字体未就绪等）只放弃本次落位：
@@ -117,6 +119,7 @@ export default function TopNav() {
   useLayoutEffect(() => {
     const indicator = indicatorRef.current
     if (!indicator || !document.body.getBoundingClientRect().width) return
+    const target = hovered ?? activeSection
     const box = target ? measure(target) : null
     if (!box) return
     // 信任已落位的矩形时，链接自身正处于宽度过渡（加粗/换语言的收放）也不去打扰
@@ -161,9 +164,15 @@ export default function TopNav() {
     }
   }, [])
 
-  // 布局阶段同步落位：刷新后首帧就是正确位置，不会先闪现一个不可见的空白导航
+  // 布局阶段同步落位：刷新后首帧就是正确位置，不会先闪现一个不可见的空白导航。
+  // 首次量到的宽度可能是样式表生效前的值，量到"没落位"就等下一帧再试，
+  // 保证滑块从正确的起点出发，之后的动画才看得到过渡。
   useLayoutEffect(() => {
     updateIndicator()
+    if (!placedRef.current) {
+      const raf = requestAnimationFrame(() => layoutRef.current())
+      return () => cancelAnimationFrame(raf)
+    }
   }, [activeSection, hovered, locale])
 
   // 兜底：正常情况下 updateIndicator 已经生效，这里只在"始终没有落位"时补一次，
@@ -172,6 +181,7 @@ export default function TopNav() {
     if (placedRef.current) {
       if (indicatorRef.current?.style.opacity === '1') return
     }
+    const target = hovered ?? activeSection
     if (target && !measure(target)) {
       setActiveSection(navItems[0].id)
       return
@@ -203,10 +213,7 @@ export default function TopNav() {
           <a
             key={item.id}
             href={'#' + item.id}
-            className={
-              (activeSection === item.id ? 'active' : '') +
-              (target === item.id ? ' has-pill' : '')
-            }
+            className={activeSection === item.id ? 'active' : ''}
             aria-current={activeSection === item.id ? 'location' : undefined}
             onMouseEnter={() => setHovered(item.id)}
             onClick={(e) => {

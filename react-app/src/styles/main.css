@@ -316,10 +316,10 @@ img {
   background: var(--selected);
   opacity: 0;
   pointer-events: none;
-  /* 与 HFUT 课程导航一致：位移与尺寸同步同缓动，滑块整体一次性飞到目标格 */
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+  /* 位移与尺寸同步同缓动，滑块整体一次性飞到目标格；跟手节奏略慢于点击跳转 */
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+              width 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+              height 0.38s cubic-bezier(0.32, 0.72, 0, 1),
               opacity 0.25s ease;
   will-change: transform, width;
 }
@@ -336,18 +336,14 @@ img {
   color: var(--ink-3);
   white-space: nowrap;
   /* 宽度不做过渡：滑块形状逐帧跟随链接真实宽度（见 TopNav 的 rAF 同步），
-     若宽度再走缓动，两者时间曲线不一致就会互相拖拽、抖动 */
-  transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+     若宽度再走缓动，两者时间曲线不一致就会互相拖拽、抖动。
+     注意：这里不写 background-color 过渡——滑块本身就是一个背景块，
+     悬停底色再淡入淡出，会让"移动的滑块"和"原地渐显的底色"同时出现，看起来像两个指示器 */
+  transition: color 0.2s ease, transform 0.15s ease;
 }
 
 .top-nav a:hover {
   color: var(--ink);
-  background: var(--pressed);
-}
-
-/* 滑块所在项的悬停高亮让位给滑块本身 */
-.top-nav a.has-pill:hover {
-  background: transparent;
 }
 
 .top-nav a:active {
