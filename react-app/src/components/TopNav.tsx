@@ -40,6 +40,9 @@ export default function TopNav() {
   const placedRef = useRef(false)
   // 上一帧已写入的滑块矩形：几何未变时不再重复写样式，避免打断进行中的滑动
   const lastBox = useRef<Box | null>(null)
+  // 首帧落位到底按哪个目标放的：若它并不是用户此刻所在的位置，
+  // 布局就绪后的校准要让它"飞"过去，而不是瞬间跳过去（否则换语言/刷新后看起来像突然出现）
+  const placedTargetRef = useRef('')
 
   // 位移取 offsetLeft（不受 transform 影响），宽度取 getBoundingClientRect：
   // 链接自身的宽度过渡会让 offsetWidth 停在起始值，量出来会把滑块压窄
@@ -90,6 +93,7 @@ export default function TopNav() {
     if (!placedRef.current) {
       placeInstantly(indicator, box)
       placedRef.current = true
+      placedTargetRef.current = target ?? ''
     } else if (!sameBox(lastBox.current, box)) {
       // 同一个 transition 声明里的位移与尺寸一起过渡，因此只会写这一个目标矩形
       indicator.style.width = box.width + 'px'
@@ -124,8 +128,16 @@ export default function TopNav() {
     if (!box) return
     // 信任已落位的矩形时，链接自身正处于宽度过渡（加粗/换语言的收放）也不去打扰
     if (placedRef.current && sameBox(lastBox.current, box)) return
-    placeInstantly(indicator, box)
+    // 首帧放错了目标（例如语言在首帧后才换、文案宽度全变）：当作一次正常滑动飞过去
+    if (placedRef.current && placedTargetRef.current && placedTargetRef.current !== (target ?? '')) {
+      indicator.style.width = box.width + 'px'
+      indicator.style.height = box.height + 'px'
+      indicator.style.transform = `translate(${box.left}px, ${box.top}px)`
+    } else {
+      placeInstantly(indicator, box)
+    }
     lastBox.current = box
+    placedTargetRef.current = target ?? ''
     placedRef.current = true
     indicator.style.opacity = '1'
   })
