@@ -206,43 +206,6 @@ img {
   max-width: 300px;
 }
 
-/* GitHub 成就徽章：紧跟标语下方，一排四个，徽章角标对齐 GitHub 侧栏样式 */
-.about-achievements {
-  display: flex;
-  gap: 12px;
-  margin-top: 22px;
-  list-style: none;
-}
-
-.achievement-badge {
-  position: relative;
-  display: block;
-  width: 44px;
-  height: 44px;
-}
-
-.achievement-badge img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
-}
-
-.achievement-tier {
-  position: absolute;
-  right: -4px;
-  bottom: -2px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--bg-soft);
-  box-shadow: 0 0 0 1px var(--hairline);
-  font-size: 0.6rem;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
 /* ---------- 顶部导航：三组悬浮胶囊（品牌 / 锚点 / 操作），内容从间隙中滚过 ---------- */
 .top-nav {
   position: fixed;
@@ -529,127 +492,46 @@ img {
 }
 
 /* ============================================================
-   About：纯排版信息行（hairline 分隔，无卡片）
+   About：右侧栏 = 简介 + 技术栈图标 + 贡献统计（hairline 分隔）
    ============================================================ */
-.about-info {
+.about-intro {
   display: flex;
   flex-direction: column;
 }
 
-.info-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 28px;
-  padding: 22px 0;
+.about-intro-text {
+  padding: 28px 0 26px;
+  font-size: clamp(1.1rem, 1.35vw, 1.22rem);
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  /* 中英混排时让折行更自然，避免末行只剩一两个字 */
+  text-wrap: pretty;
 }
 
-.info-item + .info-item {
+.about-intro-em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.about-block {
+  padding: 26px 0;
   border-top: 1px solid var(--hairline);
 }
 
-.info-label {
-  flex-shrink: 0;
-  min-width: 96px;
-  margin-top: 2px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.info-value {
-  font-size: 1rem;
-  color: var(--ink);
-  word-break: break-word;
-}
-
-/* 研究方向：三个方向并排一行（窄屏自动换行） */
-.info-item--research .info-value {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 28px;
-}
-
-.research-direction {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 0;
-}
-
-.dir-index {
-  flex-shrink: 0;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--ink-4);
-  margin-right: 6px;
-}
-
-.info-value a {
-  color: var(--accent);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease;
-}
-
-.info-value a:hover {
-  border-bottom-color: var(--accent);
-}
-
-.info-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  display: inline-block;
-  padding: 5px 12px;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  background: var(--bg-soft);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-}
-
-/* Skills & Tools / Contribution Stats：标签单独一行，媒体整体占满下方宽度，
-   避免与标签挤在同一行导致卡片过小 */
-.info-item--skills,
-.info-item--stats {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-}
-
-.info-item--skills .info-label,
-.info-item--stats .info-label {
-  margin-top: 0;
-}
-
-/* GitHub 挂件（Skills & Tools / Contribution Stats）：直接嵌入 GitHub 卡片，
-   保持与 about 其余信息行一致的左对齐与留白节奏，移动端可换列 */
-.about-media {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.about-skills {
+  display: block;
   width: 100%;
+  height: auto;
 }
 
+/* 贡献统计卡片：三张等宽并排，窄屏自动换行 */
 .about-media-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
-}
-
-.about-media img {
-  width: 100%;
-  height: auto;
 }
 
 .about-media-row img {
@@ -1547,16 +1429,6 @@ img {
     padding: 18px 0;
   }
 
-  .info-item {
-    flex-direction: column;
-    gap: 10px;
-    padding: 18px 0;
-  }
-
-  .info-label {
-    min-width: 0;
-  }
-
   .project-card-actions {
     justify-content: flex-start;
   }
@@ -1590,7 +1462,6 @@ img {
   }
 
   .project-card-tags span,
-  .chip,
   .skill-tag {
     font-size: 0.76rem;
   }
@@ -1646,7 +1517,6 @@ img {
   }
 
   .nav-actions-pill,
-  .about-info,
   .project-card,
   .skill-category,
   .back-top-btn {
@@ -1667,7 +1537,6 @@ img {
   }
 
   .nav-actions-pill,
-  .about-info,
   .project-card,
   .skill-category,
   .back-top-btn {

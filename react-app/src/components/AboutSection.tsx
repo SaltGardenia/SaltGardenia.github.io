@@ -1,21 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/i18n'
 import SocialLinks from '@/components/SocialLinks'
-import Achievements from '@/components/Achievements'
 import skillsLight from '@/assets/skills-light.svg'
 import skillsDark from '@/assets/skills-dark.svg'
-
-// 交叉研究方向：每行一个方向，由多个关键词组成，随界面语言切换
-const researchDirections: Record<'zh-CN' | 'en', string[][]> = {
-  'zh-CN': [
-    ['3D 视觉'],
-    ['稀疏视觉Transformer'],
-  ],
-  en: [
-    ['3D Vision'],
-    ['Sparse Vision Transformers'],
-  ],
-}
 
 // Contribution Stats 数据由远程仓库 SaltGardenia/SaltGardenia 的 GitHub Action
 // 每日生成并提交到 output/stats/，此处直接读取静态文件，避免调用受限的公共服务。
@@ -45,12 +32,24 @@ function StatsImage({ src, alt }: { src: string; alt: string }) {
   return <img src={url} alt={alt} loading="lazy" onError={handleError} />
 }
 
+// 简介里的 *关键词* 渲染为强调色，其余保持普通正文
+function renderIntro(text: string) {
+  return text.split(/(\*[^*]+\*)/g).map((part, i) =>
+    part.length > 2 && part.startsWith('*') && part.endsWith('*') ? (
+      <em key={i} className="about-intro-em">
+        {part.slice(1, -1)}
+      </em>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  )
+}
+
 export default function AboutSection() {
-  const { t, theme, locale } = useI18n()
+  const { t, theme } = useI18n()
   const dark = theme === 'dark'
   const statsFile = (name: string) => `${STATS_BASE}/${name}${dark ? '-dark' : ''}.svg`
   const skillsSrc = dark ? skillsDark : skillsLight
-  const directions = researchDirections[locale]
 
   return (
     <section className="section" id="about">
@@ -65,62 +64,25 @@ export default function AboutSection() {
           <h1 className="about-name">{t('about.name')}</h1>
           <p className="about-role">{t('about.role')}</p>
           <p className="about-tagline">{t('sidebar.tagline')}</p>
-          <Achievements />
           <div className="about-social">
             <SocialLinks />
           </div>
         </aside>
 
         <div className="section-inner reveal">
-          <div className="about-info stagger">
-          <div className="info-item info-item--research">
-            <span className="info-label">{t('about.label.research')}</span>
-            <div className="info-value">
-              {directions.map((dir, i) => (
-                <div className="research-direction" key={i}>
-                  <span className="dir-index">{String(i + 1).padStart(2, '0')}</span>
-                  {dir.map((kw, j) => (
-                    <span className="chip" key={j}>
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-              ))}
+          <div className="about-intro stagger">
+            <p className="about-intro-text">{renderIntro(t('about.intro'))}</p>
+            <div className="about-block">
+              <img className="about-skills" src={skillsSrc} alt="skills" loading="lazy" />
             </div>
-          </div>
-
-          <div className="info-item info-item--skills">
-            <span className="info-label">{t('about.label.skills')}</span>
-            <div className="info-value">
-              <div className="about-media">
-                <img
-                  src={skillsSrc}
-                  alt="skills"
-                  loading="lazy"
-                />
+            <div className="about-block">
+              <div className="about-media-row">
+                <StatsImage src={statsFile('stats')} alt="stats" />
+                <StatsImage src={statsFile('repos-per-language')} alt="repos per language" />
+                <StatsImage src={statsFile('most-commit-language')} alt="most commit language" />
               </div>
             </div>
           </div>
-
-          <div className="info-item info-item--stats">
-            <span className="info-label">{t('about.label.stats')}</span>
-            <div className="info-value">
-              <div className="about-media">
-                <div className="about-media-row">
-                  <StatsImage src={statsFile('stats')} alt="stats" />
-                  <StatsImage
-                    src={statsFile('repos-per-language')}
-                    alt="repos per language"
-                  />
-                  <StatsImage
-                    src={statsFile('most-commit-language')}
-                    alt="most commit language"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
         </div>
       </div>
     </section>
