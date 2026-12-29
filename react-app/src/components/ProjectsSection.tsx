@@ -1,6 +1,7 @@
 import { useI18n } from '@/i18n'
 import ProjectCard from '@/components/ProjectCard'
 import ProjectRow from '@/components/ProjectRow'
+import projectStats from '@/data/project-stats.json'
 
 type ProjectEntry = {
   key: string
@@ -16,10 +17,10 @@ type ProjectEntry = {
 // 前 FEATURED_COUNT 个以完整大卡展示，其余收纳进紧凑行列表
 const FEATURED_COUNT = 2
 
-// stars / forks 为 GitHub 仓库数据的手动快照（2026-12-29）
+// star / fork 数来自构建时抓取的 project-stats.json（scripts/fetch-stats.cjs）
 const projects: ProjectEntry[] = [
-  { key: 'proj15', tags: ['Rust', 'GPUI', 'Agents', 'MCP'], link: 'https://github.com/SaltGardenia/OpenLiterature', home: 'https://saltgardenia.github.io/OpenLiterature/', homeLabel: 'projects.page', stars: 18, forks: 3 },
-  { key: 'proj14', tags: ['Course Hub', 'Notes', 'GitHub Pages'], link: 'https://github.com/SaltGardenia/HFUT-CS-Online', home: 'https://saltgardenia.github.io/HFUT-CS-Online/', homeLabel: 'projects.page', stars: 17, forks: 3 },
+  { key: 'proj15', tags: ['Rust', 'GPUI', 'Agents', 'MCP'], link: 'https://github.com/SaltGardenia/OpenLiterature', home: 'https://saltgardenia.github.io/OpenLiterature/', homeLabel: 'projects.page', ...projectStats.proj15 },
+  { key: 'proj14', tags: ['Course Hub', 'Notes', 'GitHub Pages'], link: 'https://github.com/SaltGardenia/HFUT-CS-Online', home: 'https://saltgardenia.github.io/HFUT-CS-Online/', homeLabel: 'projects.page', ...projectStats.proj14 },
   { key: 'proj9', tags: ['Next.js', 'Dashboard', 'Data Viz', 'OpenAlex'], link: 'https://github.com/SaltGardenia/AI-ApexTrace', home: 'https://saltgardenia.github.io/AI-ApexTrace/', homeLabel: 'projects.page' },
   { key: 'proj10', tags: ['Skills', 'Papers', 'Agents', 'Writing'], link: 'https://github.com/SaltGardenia/sci-story-skills', home: 'https://saltgardenia.github.io/sci-story-skills/', homeLabel: 'projects.page' },
   { key: 'proj13', tags: ['Skills', 'Paper Writing', 'Methodology', 'Rebuttal'], link: 'https://github.com/SaltGardenia/paper-writing-guide-SKILL' },

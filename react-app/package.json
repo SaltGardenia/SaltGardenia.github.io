@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "stats": "node scripts/fetch-stats.cjs",
+    "build": "tsc -b && node scripts/fetch-stats.cjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
