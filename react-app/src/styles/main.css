@@ -757,8 +757,35 @@ img {
 .project-card-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* star / fork 统计胶囊：贴在操作区左侧，按钮保持右对齐 */
+.project-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.project-card-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--bg-soft);
+  border: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.project-card-stat svg {
+  opacity: 0.75;
 }
 
 .project-card-btn {
@@ -1431,6 +1458,11 @@ img {
 
   .project-card-actions {
     justify-content: flex-start;
+  }
+
+  /* 窄屏：统计独占一行，两个按钮整行换行 */
+  .project-card-stats {
+    flex-basis: 100%;
   }
 
   .publication-year {

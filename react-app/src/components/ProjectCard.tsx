@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useI18n } from '@/i18n'
+import RepoStats from '@/components/RepoStats'
 
 interface ProjectCardProps {
   exp: string
@@ -10,6 +11,8 @@ interface ProjectCardProps {
   link: string
   home?: string
   homeLabel?: string
+  stars?: number
+  forks?: number
 }
 
 export default function ProjectCard({
@@ -21,6 +24,8 @@ export default function ProjectCard({
   link,
   home,
   homeLabel,
+  stars,
+  forks,
 }: ProjectCardProps) {
   const { t } = useI18n()
   const btnLabel = t('projects.view')
@@ -56,6 +61,7 @@ export default function ProjectCard({
           ))}
         </div>
         <div className="project-card-actions">
+          <RepoStats variant="card" stars={stars} forks={forks} />
           {home && (
             <a
               className="project-card-btn"

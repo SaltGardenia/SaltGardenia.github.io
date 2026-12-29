@@ -10,19 +10,23 @@ type ProjectEntry = {
   role?: string
   home?: string
   homeLabel?: string
+  stars?: number
+  forks?: number
 }
 
 // 前 FEATURED_COUNT 个以完整大卡展示，其余收纳进紧凑行列表
-const FEATURED_COUNT = 3
+const FEATURED_COUNT = 2
 
+// stars / forks 为 GitHub 仓库数据的手动快照（2026-12-29）
 const projects: ProjectEntry[] = [
-  { key: 'proj14', tags: ['Course Hub', 'Notes', 'GitHub Pages'], link: 'https://github.com/SaltGardenia/HFUT-CS-Online', home: 'https://saltgardenia.github.io/HFUT-CS-Online/', homeLabel: 'projects.page' },
-  { key: 'proj11', tags: ['Kotlin', 'Android', 'tag.liquidGlass'], link: 'https://github.com/SaltGardenia/calm-schedule' },
-  { key: 'proj12', tags: ['Kotlin', 'Android', 'tag.localFirst'], link: 'https://github.com/SaltGardenia/calm-ledger' },
+  { key: 'proj15', tags: ['Rust', 'GPUI', 'Agents', 'MCP'], link: 'https://github.com/SaltGardenia/OpenLiterature', home: 'https://saltgardenia.github.io/OpenLiterature/', homeLabel: 'projects.page', stars: 18, forks: 3 },
+  { key: 'proj14', tags: ['Course Hub', 'Notes', 'GitHub Pages'], link: 'https://github.com/SaltGardenia/HFUT-CS-Online', home: 'https://saltgardenia.github.io/HFUT-CS-Online/', homeLabel: 'projects.page', stars: 17, forks: 3 },
   { key: 'proj9', tags: ['Next.js', 'Dashboard', 'Data Viz', 'OpenAlex'], link: 'https://github.com/SaltGardenia/AI-ApexTrace', home: 'https://saltgardenia.github.io/AI-ApexTrace/', homeLabel: 'projects.page' },
   { key: 'proj10', tags: ['Skills', 'Papers', 'Agents', 'Writing'], link: 'https://github.com/SaltGardenia/sci-story-skills', home: 'https://saltgardenia.github.io/sci-story-skills/', homeLabel: 'projects.page' },
   { key: 'proj13', tags: ['Skills', 'Paper Writing', 'Methodology', 'Rebuttal'], link: 'https://github.com/SaltGardenia/paper-writing-guide-SKILL' },
   { key: 'proj8', tags: ['Skills', 'Agents', 'Code', 'Prompt'], link: 'https://github.com/SaltGardenia/research-code-skill', home: 'https://saltgardenia.github.io/research-code-skill/', homeLabel: 'projects.page' },
+  { key: 'proj11', tags: ['Kotlin', 'Android', 'tag.liquidGlass'], link: 'https://github.com/SaltGardenia/calm-schedule' },
+  { key: 'proj12', tags: ['Kotlin', 'Android', 'tag.localFirst'], link: 'https://github.com/SaltGardenia/calm-ledger' },
 ]
 
 export default function ProjectsSection() {
@@ -49,6 +53,8 @@ export default function ProjectsSection() {
               link={project.link}
               home={project.home}
               homeLabel={project.homeLabel}
+              stars={project.stars}
+              forks={project.forks}
             />
           ))}
         </div>
