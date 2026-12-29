@@ -134,7 +134,7 @@ img {
    页面容器：宽幅容器；About 内部左右分栏，其余区块居中单栏
    ============================================================ */
 .page-layout {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 32px;
   min-height: 100vh;
@@ -147,8 +147,8 @@ img {
 /* ---------- About 左右分栏：左栏个人信息，右栏内容（比例同原侧栏布局） ---------- */
 .about-cols {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 0 56px;
+  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+  gap: 0 48px;
   align-items: center;
   /* 占满首屏高度（扣除顶部导航与区块留白），内容不足时上下居中 */
   min-height: calc(100vh - 156px);
@@ -501,8 +501,8 @@ img {
 
 .about-intro-text {
   padding: 28px 0 26px;
-  font-size: clamp(1.1rem, 1.35vw, 1.22rem);
-  line-height: 1.8;
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  line-height: 1.75;
   letter-spacing: -0.01em;
   color: var(--ink);
   /* 中英混排时让折行更自然，避免末行只剩一两个字 */
@@ -526,18 +526,15 @@ img {
   height: auto;
 }
 
-/* 贡献统计卡片：三张等宽并排，窄屏自动换行 */
+/* 贡献统计卡片：宽栏三张并排，窄栏按 240px 最小宽自动降为两列/单列 */
 .about-media-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 
 .about-media-row img {
-  width: auto;
-  min-width: 0;
-  flex: 1 1 0;
+  width: 100%;
   border-radius: 14px;
   border: 1px solid var(--hairline);
   background: var(--bg-soft);
